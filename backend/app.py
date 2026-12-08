@@ -1,5 +1,5 @@
 from fastapi import FastAPI, File, UploadFile, Form, Depends, HTTPException, Response, Cookie, Request, BackgroundTasks
-from fastapi.responses import StreamingResponse, RedirectResponse
+from fastapi.responses import StreamingResponse, RedirectResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pymongo import MongoClient
 from bson import ObjectId
@@ -45,7 +45,7 @@ GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
 REDIRECT_URI = os.getenv("REDIRECT_URI")
 
 # FastAPI setup
-app = FastAPI(title="Lysn 🎧")
+app = FastAPI(title="Lysn")
 
 # Get allowed origins (comma separated)
 ALLOWED_ORIGINS = [o.strip().rstrip("/") for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",")]
@@ -157,6 +157,10 @@ def root():
 @app.get("/healthz")
 async def health_check():
     return {"message": "Lysn is active!", "status": "OK"}
+
+@app.head("/healthz")
+async def health_check_head():
+    return Response(status_code=200)
 
 # ---------- AUTHENTICATION : MANUAL ----------
 @app.post("/auth/otp/request")
