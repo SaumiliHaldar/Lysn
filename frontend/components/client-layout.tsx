@@ -40,7 +40,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
     <AudioPlayerProvider>
       <AnnouncementBanner isVisible={isBannerVisible} onClose={handleCloseBanner} />
       <Navbar isBannerVisible={isBannerVisible} />
-      <main className={`min-h-screen ${isBannerVisible ? "pt-25" : "pt-16"}`}>
+      <main className={`flex flex-col min-h-dvh ${isBannerVisible ? "pt-25" : "pt-16"}`}>
         {children}
       </main>
       {!isAuthPage && <Footer />}
