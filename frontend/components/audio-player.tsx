@@ -114,24 +114,12 @@ export function AudioPlayer() {
     <AnimatePresence>
       {isPlayerOpen && currentAudio && (
         <>
-          {/* Backdrop for mobile */}
-          {isMobile && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="fixed inset-0 bg-black/60 z-40"
-              onClick={closePlayer}
-                  aria-label="Close player"
-            />
-          )}
           
           <motion.div
-            initial={isMobile ? { y: "100%", opacity: 0 } : { x: 400, opacity: 0 }}
+            initial={isMobile ? { y: 16, opacity: 0 } : { x: 400, opacity: 0 }}
             animate={isMobile ? { y: 0, opacity: 1 } : { x: 0, opacity: 1 }}
-            exit={isMobile ? { y: "100%", opacity: 0 } : { x: 400, opacity: 0 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            exit={isMobile ? { y: 16, opacity: 0 } : { x: 400, opacity: 0 }}
+            transition={{ duration: isMobile ? 0.25 : 0.4, ease: [0.22, 1, 0.36, 1] }}
             className={`fixed z-50 bg-card ${
               isMobile 
                 ? "inset-0 h-[100dvh]" 
@@ -140,11 +128,12 @@ export function AudioPlayer() {
           >
             {/* Close Button / Drag Handle */}
             {isMobile ? (
-              <div className="flex flex-col items-center pt-3 pb-2">
+              // same height and inset as the navbar, so the close button lands where the menu button was
+              <div className="flex h-[65px] shrink-0 items-center justify-end border-b border-border px-4">
                 <button
                   onClick={closePlayer}
                   aria-label="Close player"
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
                 >
                   <ChevronDown className="h-5 w-5" />
                 </button>
@@ -159,7 +148,7 @@ export function AudioPlayer() {
               </button>
             )}
 
-          <div className={`flex flex-col h-full ${isMobile ? 'px-6 pb-6' : 'p-6'}`}>
+          <div className={`flex flex-col ${isMobile ? 'h-[calc(100%-65px)] px-4 pb-6' : 'h-full p-6'}`}>
             {/* Album Art */}
             <div className={`flex-shrink-0 ${isMobile ? 'mt-4 mb-6' : 'mt-8 mb-6'}`}>
               <div className={`aspect-square w-full rounded-lg bg-[#f6ede9] p-6 flex flex-col shadow-[0_16px_32px_-16px_rgba(80,24,84,0.24)] ${isMobile ? 'max-w-sm mx-auto' : ''}`} aria-hidden>

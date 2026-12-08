@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { useAudioPlayer } from "@/contexts/audio-player-context";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { formatDate, displayName } from "@/lib/utils";
 import { PaperCover } from "@/components/paper-cover";
 import {
@@ -31,6 +32,7 @@ export default function LibraryPage() {
   });
   const [searchQuery, setSearchQuery] = useState("");
   const { playAudio: playAudioGlobal, currentAudio, isPlaying, togglePlay, isPlayerOpen } = useAudioPlayer();
+  const router = useRouter();
 
   useEffect(() => {
     fetchData();
@@ -43,9 +45,8 @@ export default function LibraryPage() {
       setAudios(audioData.audios || []);
     } catch (err: any) {
       if (err.status === 401) {
-        toast.error("Sign in to see your library", {
-          description: "Log in or sign up to view your library",
-        });
+        router.push("/auth");
+        return;
       } else {
         toast.error("Failed to load library", {
           description: err.message || "Could not fetch your audio files.",
@@ -122,7 +123,7 @@ export default function LibraryPage() {
                 aria-label="Search your library"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 h-10 rounded-lg border border-input bg-card text-sm placeholder:text-muted-foreground transition-colors focus:outline-none focus:border-primary/60"
+                className="w-full pl-9 pr-3 h-10 rounded-lg border border-input bg-card text-base sm:text-sm placeholder:text-muted-foreground transition-colors focus:outline-none focus:border-primary/60"
               />
             </div>
 

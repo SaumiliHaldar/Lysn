@@ -258,7 +258,7 @@ export default function AuthPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="John Doe"
-                    className="w-full rounded-lg border border-input bg-background px-4 py-2 text-sm transition-colors focus:border-primary/60 outline-none"
+                    className="w-full rounded-lg border border-input bg-background px-4 h-10 text-base sm:text-sm transition-colors focus:border-primary/60 outline-none"
                   />
                 </div>
                 <div>
@@ -271,7 +271,7 @@ export default function AuthPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@example.com"
-                      className="w-full rounded-lg border border-input bg-background pl-10 pr-4 py-2 text-sm transition-colors focus:border-primary/60 outline-none"
+                      className="w-full rounded-lg border border-input bg-background pl-10 pr-4 h-10 text-base sm:text-sm transition-colors focus:border-primary/60 outline-none"
                     />
                   </div>
                 </div>
@@ -339,7 +339,7 @@ export default function AuthPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@example.com"
-                      className="w-full rounded-lg border border-input bg-background pl-10 pr-4 py-2 text-sm transition-colors focus:border-primary/60 outline-none"
+                      className="w-full rounded-lg border border-input bg-background pl-10 pr-4 h-10 text-base sm:text-sm transition-colors focus:border-primary/60 outline-none"
                     />
                   </div>
                 </div>
@@ -353,7 +353,7 @@ export default function AuthPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter your password"
-                      className="w-full rounded-lg border border-input bg-background pl-10 pr-10 py-2 text-sm transition-colors focus:border-primary/60 outline-none"
+                      className="w-full rounded-lg border border-input bg-background pl-10 pr-10 h-10 text-base sm:text-sm transition-colors focus:border-primary/60 outline-none"
                     />
                     <button
                       type="button"
@@ -436,7 +436,7 @@ export default function AuthPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@example.com"
-                      className="w-full rounded-lg border border-input bg-background pl-10 pr-4 py-2 text-sm transition-colors focus:border-primary/60 outline-none"
+                      className="w-full rounded-lg border border-input bg-background pl-10 pr-4 h-10 text-base sm:text-sm transition-colors focus:border-primary/60 outline-none"
                     />
                   </div>
                 </div>
@@ -446,7 +446,7 @@ export default function AuthPage() {
                   disabled={isLoading}
                   className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary h-10 text-sm font-medium text-primary-foreground transition-[background-color,transform] hover:bg-primary/90 active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed"
                 >
-                  {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send Reset Code"}
+                  {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send reset code"}
                 </button>
                 <button
                   type="button"
@@ -469,7 +469,7 @@ export default function AuthPage() {
                 className="space-y-2"
               >
                 <div>
-                  <label className="block text-sm font-medium mb-1 ml-1 text-center">Enter Code</label>
+                  <label className="block text-sm font-medium mb-1 ml-1 text-center">Enter code</label>
                   <input
                     type="text"
                     required
@@ -505,7 +505,7 @@ export default function AuthPage() {
                     disabled={!canResendOtp || isLoading}
                     className="text-primary hover:text-primary/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
                   >
-                    {canResendOtp ? "Resend Code" : `Resend in ${formatTime(otpTimer)}`}
+                    {canResendOtp ? "Resend code" : `Resend in ${formatTime(otpTimer)}`}
                   </button>
                 </div>
               </motion.form>
@@ -524,7 +524,7 @@ export default function AuthPage() {
                 <div>
                   {mode !== "forgot-password" && (
                     <>
-                      <label className="block text-sm font-medium mb-1 ml-1">Temporary Password</label>
+                      <label className="block text-sm font-medium mb-1 ml-1">Temporary password</label>
                       <div className="relative mb-3">
                         <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <input
@@ -533,7 +533,7 @@ export default function AuthPage() {
                           value={oldPassword}
                           onChange={(e) => setOldPassword(e.target.value)}
                           placeholder="From your email"
-                          className="w-full rounded-lg border border-input bg-background pl-10 pr-10 py-2 text-sm transition-colors focus:border-primary/60 outline-none"
+                          className="w-full rounded-lg border border-input bg-background pl-10 pr-10 h-10 text-base sm:text-sm transition-colors focus:border-primary/60 outline-none"
                         />
                         <button
                           type="button"
@@ -547,7 +547,7 @@ export default function AuthPage() {
                   )}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1 ml-1">New Password</label>
+                  <label className="block text-sm font-medium mb-1 ml-1">New password</label>
                   <div className="relative">
                     <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <input
@@ -556,7 +556,7 @@ export default function AuthPage() {
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="Create a strong password"
-                      className="w-full rounded-lg border border-input bg-background pl-10 pr-10 py-2 text-sm transition-colors focus:border-primary/60 outline-none"
+                      className="w-full rounded-lg border border-input bg-background pl-10 pr-10 h-10 text-base sm:text-sm transition-colors focus:border-primary/60 outline-none"
                     />
                     <button
                       type="button"

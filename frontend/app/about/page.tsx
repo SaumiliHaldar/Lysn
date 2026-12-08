@@ -54,7 +54,7 @@ export default function AboutPage() {
             </div>
 
             <div>
-              <p className="text-sm text-muted-foreground mb-2">Software Developer</p>
+              <p className="text-sm text-muted-foreground mb-2">Software developer</p>
               <h2 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight mb-6">Meet the developer</h2>
               <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
                 Hi, I&apos;m <span className="text-foreground">Saumili Haldar</span>. I built Lysn to bridge the gap between reading and listening.

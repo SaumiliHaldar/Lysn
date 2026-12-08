@@ -112,30 +112,29 @@ export default function DashboardPage() {
     <div className={`min-h-screen pt-12 pb-20 ${isPlayerOpen ? 'lg:mr-[320px]' : ''}`}>
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="mb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-        <div className="flex items-center gap-4 min-w-0">
-          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-secondary ring-1 ring-border">
-             {user?.profile_pic ? (
-               <img src={user.profile_pic} alt={user.name} className="h-full w-full object-cover" />
-             ) : (
-               <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                 <User className="h-5 w-5" strokeWidth={1.5} />
-               </div>
-             )}
-          </div>
-          <div className="min-w-0 flex-1">
-            <h1 className="font-serif text-3xl font-normal tracking-tight truncate">Dashboard</h1>
-            <p className="mt-1 text-sm text-muted-foreground truncate">{user?.name}{user?.email ? ` · ${user.email}` : ""}</p>
-          </div>
+      {/* Account: who is signed in, with log out at hand */}
+      <h1 className="sr-only">Dashboard</h1>
+      <div className="mb-8 flex items-center gap-3 sm:mb-12 sm:gap-4">
+        <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-secondary ring-1 ring-border sm:h-12 sm:w-12">
+          {user?.profile_pic ? (
+            <img src={user.profile_pic} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+              <User className="h-5 w-5" strokeWidth={1.5} />
+            </div>
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-base font-medium text-foreground">{user?.name}</p>
+          {user?.email && <p className="truncate text-sm text-muted-foreground">{user.email}</p>}
         </div>
         <button
           onClick={handleLogout}
-          className="flex h-9 items-center justify-center gap-2 w-full sm:w-auto shrink-0 rounded-lg border border-border bg-secondary px-4 text-sm text-foreground transition-colors hover:bg-secondary/70"
-          aria-label="Logout"
+          aria-label="Log out"
+          className="flex h-9 w-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-border bg-card text-sm text-foreground transition-colors hover:bg-secondary sm:w-auto sm:px-4"
         >
           <LogOut className="h-4 w-4" strokeWidth={1.5} />
-          <span>Log out</span>
+          <span className="hidden sm:inline">Log out</span>
         </button>
       </div>
 
@@ -271,14 +270,14 @@ export default function DashboardPage() {
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteDialog.open} onOpenChange={(open) => setDeleteDialog({ ...deleteDialog, open })}>
-        <AlertDialogContent className="w-[90%] sm:w-full">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this audio?</AlertDialogTitle>
             <AlertDialogDescription>
               &ldquo;{displayName(deleteDialog.filename)}&rdquo; will be removed from your library. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex-col sm:flex-row gap-2">
+          <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setDeleteDialog({ open: false, audioId: "", filename: "" })} className="mt-0">
               Cancel
             </AlertDialogCancel>
