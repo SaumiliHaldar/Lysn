@@ -158,7 +158,7 @@ export default function DashboardPage() {
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => playAudio(latest, audios.indexOf(latest))}
-                  className="inline-flex h-12 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.98]"
+                  className="inline-flex h-12 w-36 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.98]"
                 >
                   {currentAudio?.audio_id === latest.audio_id && isPlaying ? (
                     <><Pause className="h-4 w-4" strokeWidth={1.5} fill="currentColor" /> Pause</>

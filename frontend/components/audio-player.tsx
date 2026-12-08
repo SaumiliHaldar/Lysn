@@ -134,14 +134,13 @@ export function AudioPlayer() {
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             className={`fixed z-50 bg-card ${
               isMobile 
-                ? "bottom-0 left-0 right-0 h-[90vh] rounded-t-2xl border-t border-border" 
+                ? "inset-0 h-[100dvh]" 
                 : "right-0 top-0 h-screen w-80 border-l border-border"
             }`}
           >
             {/* Close Button / Drag Handle */}
             {isMobile ? (
               <div className="flex flex-col items-center pt-3 pb-2">
-                <div className="w-12 h-1.5 bg-muted-foreground/30 rounded-full mb-3" />
                 <button
                   onClick={closePlayer}
                   aria-label="Close player"
