@@ -11,6 +11,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme="light"
       className="toaster group"
+      // sonner sets its own 8px radius variable, which beats the class below
+      style={{ "--border-radius": "0.75rem" } as React.CSSProperties}
       toastOptions={{
         classNames: {
           toast:

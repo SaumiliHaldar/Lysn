@@ -83,7 +83,7 @@ export default function LibraryPage() {
       await api.audio.delete(audioId);
       await fetchData();
       toast.success("Audio deleted", {
-        description: `"${filename}" has been removed from your library.`,
+        description: `"${displayName(filename)}" has been removed from your library.`,
       });
     } catch (err: any) {
       toast.error("Delete failed", {

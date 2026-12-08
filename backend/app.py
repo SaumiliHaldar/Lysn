@@ -542,7 +542,7 @@ def get_audio(audio_id: str, request: Request):
 
 @app.get("/audios_list")
 def list_audios(email: str = Depends(get_current_user)):
-    records = audio_metadata.find({"user": email})
+    records = audio_metadata.find({"user": email}).sort("uploaded", -1)
     audios = [
         {
             "audio_id": str(r["audio_id"]),

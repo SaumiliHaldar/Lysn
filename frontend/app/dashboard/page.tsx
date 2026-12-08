@@ -86,7 +86,7 @@ export default function DashboardPage() {
       // Refresh the audio list
       await fetchData();
       toast.success("Audio deleted", {
-        description: `"${filename}" has been removed from your library.`,
+        description: `"${displayName(filename)}" has been removed from your library.`,
       });
     } catch (err: any) {
       toast.error("Delete failed", {
@@ -98,7 +98,8 @@ export default function DashboardPage() {
   };
 
   // Backend returns oldest first; "uploaded" is "YYYY-MM-DD HH:MM:SS" so it sorts as a string
-  const latest = audios.reduce<any>((a, b) => (!a || (b.uploaded ?? "") > (a.uploaded ?? "") ? b : a), null);
+  // the list comes newest first, and "uploaded" is display text that cannot be compared
+  const latest = audios[0] ?? null;
 
   if (isLoading) {
     return (
