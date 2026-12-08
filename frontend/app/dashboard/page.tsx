@@ -3,10 +3,14 @@
 import { useEffect, useState } from "react";
 import { UploadZone } from "@/components/upload-zone";
 import { api } from "@/lib/api";
-import { Headphones, Library, LogOut, User, Clock, PlayCircle, Trash2, PauseCircle, PlusCircle } from "lucide-react";
+import { Library, LogOut, User, Play, Pause, Trash2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { AudioPlayer } from "@/components/audio-player";
 import { useRouter } from "next/navigation";
+import { formatDate, displayName } from "@/lib/utils";
+import { PaperCover } from "@/components/paper-cover";
+import Link from "next/link";
+
+const WAVE = [6, 10, 14, 9, 18, 24, 16, 12, 20, 28, 22, 14, 10, 16, 26, 30, 20, 12, 8, 14, 22, 18, 10, 6, 12, 20, 26, 16, 10, 14, 24, 18, 12, 8, 16, 22, 14, 10, 6, 10, 14, 20, 12, 8, 16, 24, 18, 10];
 import { toast } from "sonner";
 import { useAudioPlayer } from "@/contexts/audio-player-context";
 import {
@@ -81,11 +85,11 @@ export default function DashboardPage() {
       await api.audio.delete(audioId);
       // Refresh the audio list
       await fetchData();
-      toast.success("Audio Deleted", {
+      toast.success("Audio deleted", {
         description: `"${filename}" has been removed from your library.`,
       });
     } catch (err: any) {
-      toast.error("Delete Failed", {
+      toast.error("Delete failed", {
         description: err.message || "Failed to delete audio. Please try again.",
       });
     } finally {
@@ -93,134 +97,167 @@ export default function DashboardPage() {
     }
   };
 
+  // Backend returns oldest first; "uploaded" is "YYYY-MM-DD HH:MM:SS" so it sorts as a string
+  const latest = audios.reduce<any>((a, b) => (!a || (b.uploaded ?? "") > (a.uploaded ?? "") ? b : a), null);
+
   if (isLoading) {
     return (
       <div className="flex h-[calc(100vh-64px)] items-center justify-center">
-        <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-foreground/20 border-t-foreground" />
       </div>
     );
   }
 
   return (
-    <div className={`relative min-h-screen pt-20 sm:pt-24 pb-20 overflow-hidden transition-all duration-500 ease-in-out ${isPlayerOpen ? 'lg:mr-[320px]' : ''}`}>
-      {/* Background decoration */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full -z-10 pointer-events-none overflow-hidden">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 blur-[120px] rounded-full animate-pulse" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-500/10 blur-[120px] rounded-full animate-pulse" style={{ animationDelay: "2s" }} />
-      </div>
+    <div className={`min-h-screen pt-12 pb-20 ${isPlayerOpen ? 'lg:mr-[320px]' : ''}`}>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
       {/* Header */}
-      <div className="mb-8 sm:mb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6 sm:gap-4">
-        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-          <div className="h-12 w-12 sm:h-16 sm:w-16 shrink-0 overflow-hidden rounded-2xl bg-primary/10 border border-primary/20 p-0.5">
+      <div className="mb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-secondary ring-1 ring-border">
              {user?.profile_pic ? (
-               <img src={user.profile_pic} alt={user.name} className="h-full w-full object-cover rounded-[14px]" />
+               <img src={user.profile_pic} alt={user.name} className="h-full w-full object-cover" />
              ) : (
-               <div className="flex h-full w-full items-center justify-center text-primary bg-primary/5 rounded-[14px]">
-                 <User className="h-6 w-6 sm:h-8 sm:w-8" />
+               <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                 <User className="h-5 w-5" strokeWidth={1.5} />
                </div>
              )}
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight truncate">Welcome back, {user?.name || "Listener"}</h1>
-            <p className="text-sm text-muted-foreground truncate opacity-80">{user?.email}</p>
+            <h1 className="font-serif text-3xl font-normal tracking-tight truncate">Dashboard</h1>
+            <p className="mt-1 text-sm text-muted-foreground truncate">{user?.name}{user?.email ? ` · ${user.email}` : ""}</p>
           </div>
         </div>
         <button
           onClick={handleLogout}
-          className="flex items-center justify-center gap-2 w-full sm:w-auto shrink-0 rounded-2xl border border-border/50 bg-background/50 backdrop-blur-sm px-4 py-2.5 sm:px-5 sm:py-2 text-sm sm:text-xs font-semibold hover:bg-destructive hover:text-white hover:border-destructive transition-all active:scale-95 shadow-sm"
+          className="flex h-9 items-center justify-center gap-2 w-full sm:w-auto shrink-0 rounded-lg border border-border bg-secondary px-4 text-sm text-foreground transition-colors hover:bg-secondary/70"
           aria-label="Logout"
         >
-          <LogOut className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
-          <span>Logout</span>
+          <LogOut className="h-4 w-4" strokeWidth={1.5} />
+          <span>Log out</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12">
-        {/* Left: Upload */}
-        <div className="space-y-6">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="h-8 w-8 sm:h-10 sm:w-10 flex items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
-              <PlusCircle className="h-4 w-4 sm:h-5 sm:w-5" />
+      {/* Continue listening: the most recent conversion, shown as a real page */}
+      {latest && (
+        <section className="relative mb-16 overflow-hidden rounded-2xl border border-border bg-card">
+          <div className="grid grid-cols-1 items-center gap-10 p-6 sm:p-10 md:grid-cols-[auto_minmax(0,1fr)]">
+            <div className="relative mx-auto h-60 w-44 md:mx-0">
+              {/* two sheets behind the cover, like a small stack on a desk */}
+              <div className="absolute inset-0 translate-x-3 translate-y-2 rotate-[5deg] rounded-md bg-[#e7d6de] shadow-[0_8px_16px_-8px_rgba(80,24,84,0.24)]" />
+              <div className="absolute inset-0 translate-x-1.5 translate-y-1 rotate-[2deg] rounded-md bg-[#efe2e7] shadow-[0_8px_16px_-8px_rgba(80,24,84,0.24)]" />
+              <PaperCover title={displayName(latest.filename)} size="lg" className="relative -rotate-1" />
             </div>
-            <h2 className="text-lg sm:text-xl font-bold">New Conversion</h2>
+
+            <div className="min-w-0">
+              <p className="text-sm text-muted-foreground">Most recent · {formatDate(latest.uploaded)}</p>
+              <h2 className="mt-2 font-serif text-4xl sm:text-5xl font-normal leading-[1.05] tracking-tight text-foreground line-clamp-2 break-words">
+                {displayName(latest.filename)}
+              </h2>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <button
+                  onClick={() => playAudio(latest, audios.indexOf(latest))}
+                  className="inline-flex h-12 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.98]"
+                >
+                  {currentAudio?.audio_id === latest.audio_id && isPlaying ? (
+                    <><Pause className="h-4 w-4" strokeWidth={1.5} fill="currentColor" /> Pause</>
+                  ) : (
+                    <><Play className="h-4 w-4" strokeWidth={1.5} fill="currentColor" /> {currentAudio?.audio_id === latest.audio_id ? "Resume" : "Listen now"}</>
+                  )}
+                </button>
+                <Link
+                  href="/library"
+                  className="inline-flex h-12 items-center rounded-lg border border-border bg-secondary px-5 text-sm text-foreground transition-colors hover:bg-secondary/70"
+                >
+                  Open library
+                </Link>
+              </div>
+              <div className="mt-8 flex h-8 items-center gap-[3px]" aria-hidden>
+                {WAVE.map((h, i) => (
+                  <span
+                    key={i}
+                    className={`w-[3px] flex-1 rounded-full ${currentAudio?.audio_id === latest.audio_id ? "bg-primary" : "bg-foreground/15"}`}
+                    style={{ height: h }}
+                  />
+                ))}
+              </div>
+            </div>
           </div>
+        </section>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        {/* Left: Upload */}
+        <div className="space-y-4">
+          <h2 className="text-base font-medium h-7 flex items-center">New conversion</h2>
           <UploadZone onSuccess={() => fetchData()} />
-          <div className="bg-secondary/20 p-4 rounded-2xl border border-border/50 backdrop-blur-sm shadow-sm group hover:border-primary/20 transition-all">
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              <span className="font-bold text-primary group-hover:underline">Pro Tip:</span> For the best results, ensure your PDF has a clear heading structure. Our AI works best with structured text.
+          <div className="rounded-lg border border-border px-4 py-3">
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              <span className="text-foreground">Tip</span> · PDFs with clear headings convert best, since Lysn uses them to structure the audio
             </p>
           </div>
         </div>
 
         {/* Right: Library */}
-        <div className="space-y-6">
-          <div className="flex items-center justify-between gap-4 mb-4">
-            <div className="flex items-center gap-3">
-              <div className="h-8 w-8 sm:h-10 sm:w-10 flex items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
-                <Library className="h-4 w-4 sm:h-5 sm:w-5" />
-              </div>
-              <h2 className="text-lg sm:text-xl font-bold">Your Library</h2>
-            </div>
-            <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full border border-primary/20">
-              {audios.length} <span className="hidden sm:inline">{audios.length === 1 ? 'Item' : 'Items'}</span>
+        <div className="space-y-4">
+          <div className="flex h-7 items-center justify-between gap-4">
+            <h2 className="text-base font-medium">Your library</h2>
+            <span className="font-mono text-xs tabular-nums text-muted-foreground">
+              {audios.length} {audios.length === 1 ? 'item' : 'items'}
             </span>
           </div>
 
-          <div className="space-y-3 overflow-y-auto overflow-x-hidden p-1 max-h-[400px] sm:max-h-[500px] lg:max-h-[600px] custom-scrollbar -mx-1 px-1">
+          <div className="space-y-2 overflow-y-auto overflow-x-hidden max-h-[400px] sm:max-h-[500px] lg:max-h-[600px]">
             {audios.length === 0 ? (
-              <div className="flex flex-col items-center justify-center min-h-[250px] sm:min-h-[300px] p-6 sm:p-8 text-center rounded-3xl border-2 border-dashed border-border/50 bg-secondary/10 hover:border-primary/30 hover:bg-secondary/20 transition-all group">
-                <div className="h-12 w-12 sm:h-16 sm:w-16 flex items-center justify-center rounded-full bg-secondary/30 mb-4 group-hover:scale-110 transition-transform">
-                  <Library className="h-6 w-6 sm:h-8 sm:w-8 text-muted-foreground/40" />
-                </div>
-                <p className="text-sm sm:text-base font-semibold text-muted-foreground">Your library is empty</p>
-                <p className="text-xs sm:text-sm text-muted-foreground/60 mt-2 max-w-[200px]">Convert your first PDF to see it here</p>
+              <div className="flex flex-col items-center justify-center min-h-[280px] p-8 text-center rounded-2xl border border-border">
+                <Library className="h-5 w-5 text-muted-foreground mb-4" strokeWidth={1.5} />
+                <p className="text-sm text-foreground">Your library is empty</p>
+                <p className="text-sm text-muted-foreground mt-1">Convert your first PDF to see it here</p>
               </div>
             ) : (
               <AnimatePresence mode="popLayout">
                 {audios.map((audio, i) => (
                   <motion.div
                     layout
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ delay: i * 0.03 }}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1], delay: Math.min(i, 6) * 0.04 }}
                     key={audio.audio_id}
-                    className="group flex items-center gap-3 sm:gap-4 rounded-2xl border border-border/50 bg-background/50 backdrop-blur-sm p-3 sm:p-4 transition-all hover:bg-secondary/40 hover:shadow-xl hover:border-primary/20"
+                    className={`group flex items-center gap-4 rounded-xl border pl-3 pr-2 h-16 transition-colors ${currentAudio?.audio_id === audio.audio_id ? "border-primary/40 bg-secondary" : "border-border bg-card hover:bg-secondary"}`}
                   >
-                    <div className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl bg-secondary/50 text-muted-foreground transition-all group-hover:bg-primary/20 group-hover:text-primary border border-transparent group-hover:border-primary/20">
-                      <Headphones className="h-4 w-4 sm:h-5 sm:w-5" />
-                    </div>
+                    <PaperCover title={displayName(audio.filename)} />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold truncate group-hover:text-primary transition-colors">{audio.filename}</p>
-                      <div className="flex items-center gap-2 mt-1">
-                        <Clock className="h-3 w-3 text-muted-foreground/60" />
-                        <span className="text-[10px] text-muted-foreground/60 font-medium uppercase tracking-wider">{audio.uploaded}</span>
+                      <p className="text-sm truncate">{displayName(audio.filename)}</p>
+                      <div className="mt-1">
+                        <span className="font-mono text-xs tabular-nums text-muted-foreground">{formatDate(audio.uploaded)}</span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 sm:gap-2">
+                    <div className="flex items-center gap-1">
                       <button
                         onClick={() => playAudio(audio, i)}
-                        className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-secondary/50 text-foreground transition-all hover:bg-primary hover:text-white group-hover:scale-105 active:scale-95 shadow-sm"
+                        aria-label={currentAudio?.audio_id === audio.audio_id && isPlaying ? "Pause audio" : "Play audio"}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-foreground/10"
                         title={currentAudio?.audio_id === audio.audio_id && isPlaying ? "Pause audio" : "Play audio"}
                       >
                         {currentAudio?.audio_id === audio.audio_id && isPlaying ? (
-                          <PauseCircle className="h-4 w-4 sm:h-5 sm:w-5" />
+                          <Pause className="h-4 w-4" strokeWidth={1.5} />
                         ) : (
-                          <PlayCircle className="h-4 w-4 sm:h-5 sm:w-5" />
+                          <Play className="h-4 w-4" strokeWidth={1.5} />
                         )}
                       </button>
                       <button
                         onClick={() => handleDelete(audio.audio_id, audio.filename)}
                         disabled={deletingId === audio.audio_id}
-                        className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-secondary/50 text-foreground transition-all hover:bg-destructive hover:text-white group-hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 shadow-sm"
+                        aria-label="Delete audio"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed"
                         title="Delete audio"
                       >
                         {deletingId === audio.audio_id ? (
-                          <div className="h-3 w-3 sm:h-4 sm:w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                         ) : (
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                         )}
                       </button>
                     </div>
@@ -234,11 +271,11 @@ export default function DashboardPage() {
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteDialog.open} onOpenChange={(open) => setDeleteDialog({ ...deleteDialog, open })}>
-        <AlertDialogContent className="w-[90%] sm:w-full rounded-2xl">
+        <AlertDialogContent className="w-[90%] sm:w-full">
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>Delete this audio?</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete "{deleteDialog.filename}"? This action cannot be undone.
+              &ldquo;{displayName(deleteDialog.filename)}&rdquo; will be removed from your library. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-col sm:flex-row gap-2">

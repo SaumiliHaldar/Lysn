@@ -20,7 +20,7 @@ export function CookieModal({ isOpen, onOpenChange }: CookieModalProps) {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 z-50 bg-background/60 backdrop-blur-md"
+                className="fixed inset-0 z-50 bg-black/60"
               />
             </Dialog.Overlay>
             <Dialog.Content asChild>
@@ -30,8 +30,8 @@ export function CookieModal({ isOpen, onOpenChange }: CookieModalProps) {
                 exit={{ opacity: 0, scale: 0.95, y: 10 }}
                 className="fixed inset-0 z-50 flex items-center justify-center p-4"
               >
-                <div className="relative w-full max-w-lg sm:max-w-2xl max-h-[90vh] overflow-y-auto rounded-[1.5rem] sm:rounded-[2rem] border border-border/50 bg-background/80 p-6 sm:p-10 shadow-2xl backdrop-blur-3xl">
-                  <Dialog.Close className="absolute right-4 top-4 sm:right-6 sm:top-6 rounded-full p-2 text-muted-foreground transition-all hover:bg-secondary hover:text-foreground active:scale-90">
+                <div className="relative w-full max-w-lg sm:max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-6 sm:p-10">
+                  <Dialog.Close className="absolute right-4 top-4 sm:right-6 sm:top-6 rounded-lg p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
                     <X className="h-5 w-5" />
                     <span className="sr-only">Close</span>
                   </Dialog.Close>
@@ -41,7 +41,7 @@ export function CookieModal({ isOpen, onOpenChange }: CookieModalProps) {
                       <Cookie className="h-5 w-5 sm:h-6 sm:w-6" />
                     </div>
                     <div>
-                      <Dialog.Title className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                      <Dialog.Title className="font-serif text-2xl font-normal tracking-tight text-foreground">
                         Cookie Preferences
                       </Dialog.Title>
                       <Dialog.Description className="text-xs sm:text-sm text-muted-foreground">
@@ -74,7 +74,7 @@ export function CookieModal({ isOpen, onOpenChange }: CookieModalProps) {
                     </p>
                     <button
                       onClick={() => onOpenChange(false)}
-                      className="w-full sm:w-auto rounded-full bg-primary px-8 py-3 text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/20 active:scale-95"
+                      className="w-full sm:w-auto rounded-lg bg-primary h-11 px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                     >
                       I Understand
                     </button>
@@ -96,7 +96,7 @@ function CookieOption({ icon, title, description }: { icon: React.ReactNode; tit
         {icon}
       </div>
       <div className="space-y-1">
-        <h4 className="text-xs sm:text-sm font-bold text-foreground">{title}</h4>
+        <h4 className="text-sm font-medium text-foreground">{title}</h4>
         <p className="text-[11px] sm:text-xs text-muted-foreground leading-relaxed">{description}</p>
       </div>
     </div>

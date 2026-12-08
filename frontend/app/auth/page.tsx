@@ -164,7 +164,7 @@ export default function AuthPage() {
         // This relies on the previous step verifying the OTP, and the OTP still being valid
         await api.auth.verifyPasswordReset(email, otp, newPassword);
         
-        toast.success("Password Reset Successfully!", {
+        toast.success("Password reset", {
           description: "Please login with your new password.",
         });
         
@@ -175,7 +175,7 @@ export default function AuthPage() {
         // Normal flow (e.g. new user setting password)
         await api.auth.setPassword(oldPassword, newPassword);
         
-        toast.success("Password Set Successfully!", {
+        toast.success("Password set", {
           description: "Please login with your new password.",
         });
         
@@ -215,31 +215,31 @@ export default function AuthPage() {
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-md overflow-hidden rounded-3xl border border-border/50 bg-background shadow-2xl"
+        className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card"
       >
         <div className="p-6">
           <div className="mb-4 flex flex-col items-center text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <div className="mb-4 flex h-10 w-10 items-center justify-center text-primary">
               <Headphones className="h-6 w-6" />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight">
-              {step === "email" && mode === "signup" && "Create Account"}
-              {step === "email" && mode === "login" && "Welcome Back"}
-              {step === "email" && mode === "forgot-password" && "Reset Password"}
+            <h1 className="font-serif text-3xl font-normal tracking-tight">
+              {step === "email" && mode === "signup" && "Create an account"}
+              {step === "email" && mode === "login" && "Log in to Lysn"}
+              {step === "email" && mode === "forgot-password" && "Reset your password"}
               {step === "otp" && "Verify your email"}
-              {step === "password" && "Enter Password"}
-              {step === "set-password" && "Set Your Password"}
-              {step === "success" && "Welcome aboard!"}
+              {step === "password" && "Enter your password"}
+              {step === "set-password" && "Set your password"}
+              {step === "success" && "You're all set"}
             </h1>
             <p className="mt-1.5 text-sm text-muted-foreground">
               {step === "email" && mode === "signup" && "Sign up to start listening"}
-              {step === "email" && mode === "login" && "Login to continue"}
+              {step === "email" && mode === "login" && "Pick up where you left off"}
               {step === "email" && mode === "forgot-password" && "We'll send you a reset code"}
               {step === "otp" && `Code sent to ${email}`}
               {step === "password" && "Enter your password to continue"}
               {step === "set-password" && mode === "forgot-password" && "Enter your new password"}
-              {step === "set-password" && mode !== "forgot-password" && "Check your email for temporary password"}
-              {step === "success" && "Redirecting to dashboard..."}
+              {step === "set-password" && mode !== "forgot-password" && "Check your email for a temporary password"}
+              {step === "success" && "Redirecting to your dashboard"}
             </p>
           </div>
 
@@ -261,11 +261,11 @@ export default function AuthPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="John Doe"
-                    className="w-full rounded-xl border border-input bg-background px-4 py-2.5 text-sm transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                    className="w-full rounded-lg border border-input bg-background px-4 py-2.5 text-sm transition-colors focus:border-primary/60 outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1.5 ml-1">Email Address</label>
+                  <label className="block text-sm font-medium mb-1.5 ml-1">Email address</label>
                   <div className="relative">
                     <Mail className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground" />
                     <input
@@ -274,7 +274,7 @@ export default function AuthPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@example.com"
-                      className="w-full rounded-xl border border-input bg-background pl-10 pr-4 py-2.5 text-sm transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                      className="w-full rounded-lg border border-input bg-background pl-10 pr-4 py-2.5 text-sm transition-colors focus:border-primary/60 outline-none"
                     />
                   </div>
                 </div>
@@ -282,7 +282,7 @@ export default function AuthPage() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="group w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="group w-full flex items-center justify-center gap-2 rounded-lg bg-primary h-11 text-sm font-medium text-primary-foreground transition-[background-color,transform] hover:bg-primary/90 active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed"
                 >
                   {isLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -298,14 +298,16 @@ export default function AuthPage() {
                   <div className="absolute inset-0 flex items-center">
                     <span className="w-full border-t border-border/50" />
                   </div>
-                  <span className="relative bg-background px-2 text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                  <span className="relative bg-background px-2 text-xs text-muted-foreground">
                     Or continue with
                   </span>
                 </div>
 
                 <a
-                  href={api.auth.googleLoginUrl(typeof window !== "undefined" ? window.location.origin : undefined)}
-                  className="flex w-full items-center justify-center gap-3 rounded-xl border border-border/50 bg-background py-2.5 text-sm font-medium transition-all hover:bg-secondary/50"
+                  href={api.auth.googleLoginUrl()}
+                  // origin added on click: reading window during render made server and client HTML differ, so it was dropped
+                  onClick={(e) => { e.currentTarget.href = api.auth.googleLoginUrl(window.location.origin); }}
+                  className="flex w-full items-center justify-center gap-3 rounded-lg border border-border bg-secondary h-11 text-sm font-medium transition-colors hover:bg-secondary/70"
                 >
                   <img src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" alt="Google" className="h-5 w-5" />
                   Sign in with Google
@@ -314,7 +316,7 @@ export default function AuthPage() {
                 <p className="text-center text-xs text-muted-foreground mt-3">
                   Have an account?{" "}
                   <button type="button" onClick={() => switchMode("login")} className="text-primary hover:underline font-medium">
-                    Login
+                    Log in
                   </button>
                 </p>
               </motion.form>
@@ -331,7 +333,7 @@ export default function AuthPage() {
                 className="space-y-2.5"
               >
                 <div>
-                  <label className="block text-sm font-medium mb-1.5 ml-1">Email Address</label>
+                  <label className="block text-sm font-medium mb-1.5 ml-1">Email address</label>
                   <div className="relative">
                     <Mail className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground" />
                     <input
@@ -340,7 +342,7 @@ export default function AuthPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@example.com"
-                      className="w-full rounded-xl border border-input bg-background pl-10 pr-4 py-2.5 text-sm transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                      className="w-full rounded-lg border border-input bg-background pl-10 pr-4 py-2.5 text-sm transition-colors focus:border-primary/60 outline-none"
                     />
                   </div>
                 </div>
@@ -354,7 +356,7 @@ export default function AuthPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter your password"
-                      className="w-full rounded-xl border border-input bg-background pl-10 pr-10 py-2.5 text-sm transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                      className="w-full rounded-lg border border-input bg-background pl-10 pr-10 py-2.5 text-sm transition-colors focus:border-primary/60 outline-none"
                     />
                     <button
                       type="button"
@@ -371,7 +373,7 @@ export default function AuthPage() {
                     onClick={switchToOtpLogin}
                     className="text-xs text-muted-foreground hover:text-primary transition-colors"
                   >
-                    Login with OTP
+                    Log in with a code
                   </button>
                   <button
                     type="button"
@@ -384,23 +386,25 @@ export default function AuthPage() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary h-11 text-sm font-medium text-primary-foreground transition-[background-color,transform] hover:bg-primary/90 active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed"
                 >
-                  {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Login"}
+                  {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Log in"}
                 </button>
 
                 <div className="relative my-4 text-center">
                   <div className="absolute inset-0 flex items-center">
                     <span className="w-full border-t border-border/50" />
                   </div>
-                  <span className="relative bg-background px-2 text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                  <span className="relative bg-background px-2 text-xs text-muted-foreground">
                     Or continue with
                   </span>
                 </div>
 
                 <a
-                  href={api.auth.googleLoginUrl(typeof window !== "undefined" ? window.location.origin : undefined)}
-                  className="flex w-full items-center justify-center gap-3 rounded-xl border border-border/50 bg-background py-2.5 text-sm font-medium transition-all hover:bg-secondary/50"
+                  href={api.auth.googleLoginUrl()}
+                  // origin added on click: reading window during render made server and client HTML differ, so it was dropped
+                  onClick={(e) => { e.currentTarget.href = api.auth.googleLoginUrl(window.location.origin); }}
+                  className="flex w-full items-center justify-center gap-3 rounded-lg border border-border bg-secondary h-11 text-sm font-medium transition-colors hover:bg-secondary/70"
                 >
                   <img src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" alt="Google" className="h-5 w-5" />
                   Sign in with Google
@@ -426,7 +430,7 @@ export default function AuthPage() {
                 className="space-y-2.5"
               >
                 <div>
-                  <label className="block text-sm font-medium mb-1.5 ml-1">Email Address</label>
+                  <label className="block text-sm font-medium mb-1.5 ml-1">Email address</label>
                   <div className="relative">
                     <Mail className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground" />
                     <input
@@ -435,7 +439,7 @@ export default function AuthPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@example.com"
-                      className="w-full rounded-xl border border-input bg-background pl-10 pr-4 py-2.5 text-sm transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                      className="w-full rounded-lg border border-input bg-background pl-10 pr-4 py-2.5 text-sm transition-colors focus:border-primary/60 outline-none"
                     />
                   </div>
                 </div>
@@ -443,7 +447,7 @@ export default function AuthPage() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary h-11 text-sm font-medium text-primary-foreground transition-[background-color,transform] hover:bg-primary/90 active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed"
                 >
                   {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send Reset Code"}
                 </button>
@@ -452,7 +456,7 @@ export default function AuthPage() {
                   onClick={() => switchMode("login")}
                   className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  Back to Login
+                  Back to log in
                 </button>
               </motion.form>
             )}
@@ -476,7 +480,7 @@ export default function AuthPage() {
                     value={otp}
                     onChange={(e) => setOtp(e.target.value)}
                     placeholder="000000"
-                    className="w-full text-center text-2xl tracking-[0.5em] font-bold rounded-xl border border-input bg-background px-4 py-3 transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                    className="w-full text-center text-2xl tracking-[0.5em] font-medium font-mono tabular-nums rounded-lg border border-input bg-background px-4 py-3 transition-colors focus:border-primary/60 outline-none"
                   />
                 </div>
                 
@@ -485,9 +489,9 @@ export default function AuthPage() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-70"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary h-11 text-sm font-medium text-primary-foreground transition-[background-color,transform] hover:bg-primary/90 active:scale-[0.98] disabled:opacity-70"
                 >
-                  {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Verify & Continue"}
+                  {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Verify and continue"}
                 </button>
                 
                 <div className="flex items-center justify-between text-xs">
@@ -502,7 +506,7 @@ export default function AuthPage() {
                     type="button"
                     onClick={handleResendOtp}
                     disabled={!canResendOtp || isLoading}
-                    className="text-purple-500 hover:text-purple-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                    className="text-primary hover:text-primary/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
                   >
                     {canResendOtp ? "Resend Code" : `Resend in ${formatTime(otpTimer)}`}
                   </button>
@@ -532,7 +536,7 @@ export default function AuthPage() {
                           value={oldPassword}
                           onChange={(e) => setOldPassword(e.target.value)}
                           placeholder="From your email"
-                          className="w-full rounded-xl border border-input bg-background pl-10 pr-10 py-2.5 text-sm transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                          className="w-full rounded-lg border border-input bg-background pl-10 pr-10 py-2.5 text-sm transition-colors focus:border-primary/60 outline-none"
                         />
                         <button
                           type="button"
@@ -555,7 +559,7 @@ export default function AuthPage() {
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="Create a strong password"
-                      className="w-full rounded-xl border border-input bg-background pl-10 pr-10 py-2.5 text-sm transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                      className="w-full rounded-lg border border-input bg-background pl-10 pr-10 py-2.5 text-sm transition-colors focus:border-primary/60 outline-none"
                     />
                     <button
                       type="button"
@@ -570,9 +574,9 @@ export default function AuthPage() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-70"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary h-11 text-sm font-medium text-primary-foreground transition-[background-color,transform] hover:bg-primary/90 active:scale-[0.98] disabled:opacity-70"
                 >
-                  {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Set Password"}
+                  {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Set password"}
                 </button>
               </motion.form>
             )}
@@ -585,10 +589,10 @@ export default function AuthPage() {
                 animate={{ opacity: 1, scale: 1 }}
                 className="flex flex-col items-center py-8"
               >
-                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-500/10 text-green-500">
+                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#4cc38a]/10 text-[#4cc38a]">
                   <CheckCircle2 className="h-8 w-8" />
                 </div>
-                <p className="text-sm font-medium animate-pulse">Redirecting you to dashboard...</p>
+                <p className="text-sm text-muted-foreground">Taking you to your dashboard</p>
               </motion.div>
             )}
           </AnimatePresence>

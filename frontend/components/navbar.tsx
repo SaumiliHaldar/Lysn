@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Headphones, Menu, X, User } from "lucide-react";
+import { Headphones, Menu, X, User, ArrowUpRight, LogOut } from "lucide-react";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { api } from "@/lib/api";
 import { useAudioPlayer } from "@/contexts/audio-player-context";
+
+const MOBILE_LINKS = [["/", "Home"], ["/about", "About"], ["/library", "Library"]] as const;
 
 interface NavbarProps {
   isBannerVisible?: boolean;
@@ -35,6 +37,18 @@ export function Navbar({ isBannerVisible = false }: NavbarProps) {
     return () => window.removeEventListener("auth-change", fetchUser);
   }, []);
 
+  // Lock page scroll and close on Escape while the mobile menu is open
+  useEffect(() => {
+    if (!isOpen) return;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [isOpen]);
+
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
@@ -45,39 +59,35 @@ export function Navbar({ isBannerVisible = false }: NavbarProps) {
 
   return (
     <nav 
-      className={`fixed left-0 z-50 transition-all duration-500 ease-in-out ${
-        isBannerVisible ? "top-[37px]" : "top-0"
+      className={`fixed left-0 z-50 transition-[background-color,border-color] duration-200 ${
+        isBannerVisible ? "top-9" : "top-0"
       } ${
         isScrolled 
-          ? "bg-background/80 backdrop-blur-xl border-b border-border/50 shadow-lg shadow-black/5" 
-          : "bg-background/60 backdrop-blur-md border-b border-border/30"
+          ? "bg-background border-b border-border" 
+          : "bg-background border-b border-transparent"
       } ${isPlayerOpen ? 'lg:right-[320px]' : 'right-0'}`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-14 sm:h-20 items-center justify-between">
+        <div className="flex h-16 items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-all group-hover:scale-105 group-hover:shadow-xl group-hover:shadow-primary/30">
-              <Headphones className="h-5 w-5 sm:h-6 sm:w-6" />
-            </div>
-            <span className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
+          <Link href="/" className="flex items-center gap-2">
+            <Headphones className="h-5 w-5 text-primary" strokeWidth={1.5} />
+            <span className="text-lg font-medium tracking-tight text-foreground">
               Lysn
             </span>
           </Link>
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center">
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center gap-1">
               <NavLink href="/" isActive={pathname === "/"}>Home</NavLink>
               <NavLink href="/about" isActive={pathname === "/about"}>About</NavLink>
               <NavLink href="/library" isActive={pathname === "/library"}>Library</NavLink>
               
               {user ? (
                 <Link href="/dashboard" className="flex items-center ml-4 group">
-                  <div className={`h-9 w-9 overflow-hidden rounded-full bg-secondary transition-all group-hover:border-primary/40 group-hover:shadow-md ${
-                    pathname === "/dashboard" 
-                      ? "border-[3px] border-white/40 shadow-sm" 
-                      : "border-2 border-primary/20"
+                  <div className={`h-8 w-8 overflow-hidden rounded-full bg-secondary ring-1 transition-shadow ${
+                    pathname === "/dashboard" ? "ring-2 ring-primary" : "ring-border group-hover:ring-foreground/30"
                   }`}>
                     {user.profile_pic ? (
                       <img src={user.profile_pic} alt={user.name} className="h-full w-full object-cover" />
@@ -91,9 +101,9 @@ export function Navbar({ isBannerVisible = false }: NavbarProps) {
               ) : (
                 <Link
                   href="/auth"
-                  className="ml-4 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/20 hover:scale-105"
+                  className="ml-4 inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                 >
-                  Login
+                  Log in
                 </Link>
               )}
             </div>
@@ -103,55 +113,104 @@ export function Navbar({ isBannerVisible = false }: NavbarProps) {
           <div className="md:hidden">
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors active:scale-95"
+              aria-label={isOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isOpen}
+              className="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
             >
-              {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              {isOpen ? <X className="h-5 w-5" strokeWidth={1.5} /> : <Menu className="h-5 w-5" strokeWidth={1.5} />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile menu */}
+      {/* Mobile menu: full-height sheet under the bar */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden border-t border-border/50 bg-background/95 backdrop-blur-xl"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className={`md:hidden fixed inset-x-0 bottom-0 flex flex-col border-t border-border bg-background ${isBannerVisible ? "top-25" : "top-16"}`}
           >
-            <div className="space-y-1 px-4 pb-6 pt-4">
-              <MobileNavLink href="/" isActive={pathname === "/"} onClick={() => setIsOpen(false)}>Home</MobileNavLink>
-              <MobileNavLink href="/about" isActive={pathname === "/about"} onClick={() => setIsOpen(false)}>About</MobileNavLink>
-              <MobileNavLink href="/library" isActive={pathname === "/library"} onClick={() => setIsOpen(false)}>Library</MobileNavLink>
-              
+            <nav className="flex-1 overflow-y-auto px-6 pt-8" aria-label="Mobile">
+              {MOBILE_LINKS.map(([href, label], i) => {
+                const active = pathname === href;
+                return (
+                  <motion.div
+                    key={href}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1], delay: 0.04 * i }}
+                  >
+                    <Link
+                      href={href}
+                      onClick={() => setIsOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className="group flex items-baseline gap-4 border-b border-border py-5"
+                    >
+                      <span className="w-6 font-mono text-xs tabular-nums text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
+                      <span
+                        className={`font-serif text-4xl tracking-tight transition-colors ${
+                          active
+                            ? "text-foreground shadow-[inset_0_-3px_0_var(--color-primary)]"
+                            : "text-muted-foreground group-hover:text-foreground"
+                        }`}
+                      >
+                        {label}
+                      </span>
+                      <ArrowUpRight className="ml-auto h-5 w-5 self-center text-muted-foreground transition-colors group-hover:text-foreground" strokeWidth={1.5} />
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </nav>
+
+            <div className="border-t border-border p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
               {user ? (
-                <Link
-                  href="/dashboard"
-                  onClick={() => setIsOpen(false)}
-                  className="mt-4 flex items-center gap-3 px-3 py-2 rounded-xl bg-secondary/50 backdrop-blur-sm hover:bg-secondary/70 transition-colors"
-                >
-                  <div className="h-10 w-10 overflow-hidden rounded-full border-2 border-primary/20 bg-secondary text-primary">
-                    {user.profile_pic ? (
-                      <img src={user.profile_pic} alt={user.name} className="h-full w-full object-cover" />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center">
-                        <User className="h-5 w-5" />
-                      </div>
-                    )}
+                <>
+                  <div className="mb-4 flex items-center gap-3">
+                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-secondary ring-1 ring-border text-muted-foreground">
+                      {user.profile_pic ? (
+                        <img src={user.profile_pic} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center">
+                          <User className="h-5 w-5" strokeWidth={1.5} />
+                        </div>
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm text-foreground">{user.name}</p>
+                      <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                    </div>
                   </div>
-                  <div className="flex flex-col">
-                    <span className="text-sm font-bold">{user.name}</span>
-                    <span className="text-xs text-muted-foreground">{user.email}</span>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Link
+                      href="/dashboard"
+                      onClick={() => setIsOpen(false)}
+                      className="flex h-11 items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+                    >
+                      Dashboard
+                    </Link>
+                    <button
+                      onClick={async () => {
+                        await api.auth.logout();
+                        window.location.href = "/";
+                      }}
+                      className="flex h-11 items-center justify-center gap-2 rounded-lg border border-border bg-secondary text-sm text-foreground transition-colors hover:bg-secondary/70"
+                    >
+                      <LogOut className="h-4 w-4" strokeWidth={1.5} />
+                      Log out
+                    </button>
                   </div>
-                </Link>
+                </>
               ) : (
                 <Link
                   href="/auth"
                   onClick={() => setIsOpen(false)}
-                  className="mt-4 flex w-full items-center justify-center rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-all active:scale-95"
+                  className="flex h-12 w-full items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                 >
-                  Login
+                  Log in
                 </Link>
               )}
             </div>
@@ -166,27 +225,10 @@ function NavLink({ href, children, isActive }: { href: string; children: React.R
   return (
     <Link
       href={href}
-      className={`px-4 py-2 text-sm font-medium transition-all relative group ${
+      className={`px-3 py-2 text-sm transition-colors ${
         isActive 
-          ? "text-foreground" 
+          ? "text-foreground underline decoration-primary decoration-2 underline-offset-[6px]" 
           : "text-muted-foreground hover:text-foreground"
-      }`}
-    >
-      {children}
-      <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary transition-all group-hover:w-3/4 rounded-full" />
-    </Link>
-  );
-}
-
-function MobileNavLink({ href, children, isActive, onClick }: { href: string; children: React.ReactNode; isActive?: boolean; onClick?: () => void }) {
-  return (
-    <Link
-      href={href}
-      onClick={onClick}
-      className={`block rounded-xl px-4 py-3 text-base font-medium transition-all backdrop-blur-sm ${
-        isActive
-          ? "bg-primary/10 text-foreground"
-          : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
       }`}
     >
       {children}

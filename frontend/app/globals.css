@@ -1,120 +1,175 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-
-  --color-primary: #6366f1;
-  /* Indigo 500 */
-  --color-primary-foreground: #ffffff;
-
-  --color-secondary: #f4f4f5;
-  /* Zinc 100 */
-  --color-secondary-foreground: #18181b;
-  /* Zinc 900 */
-
-  --color-muted: #f4f4f5;
-  --color-muted-foreground: #71717a;
-
-  --color-accent: #f4f4f5;
-  --color-accent-foreground: #18181b;
-
-  --color-destructive: #ef4444;
-  --color-destructive-foreground: #fafafa;
-
-  --color-border: #e4e4e7;
-  --color-input: #e4e4e7;
-  --color-ring: #6366f1;
-
-  --radius-lg: 0.5rem;
-  --radius-md: calc(0.5rem - 2px);
-  --radius-sm: calc(0.5rem - 4px);
-}
-
+/* Rose theme (user-supplied). Site runs in light mode; .dark kept for later */
 :root {
-  --background: #ffffff;
-  --foreground: #09090b;
+  --card: #ffffff;
+  --ring: #db2777;
+  --input: rgb(80 24 84 / 0.16);
+  --muted: #f6e5f3;
+  --accent: #f1c4e6;
+  --border: rgb(80 24 84 / 0.10);
+  --radius: 0.5rem;
+  --chart-1: #d926a2;
+  --chart-2: #6c12b9;
+  --chart-3: #274754;
+  --chart-4: #e8c468;
+  --chart-5: #f4a462;
+  --popover: #ffffff;
+  --primary: #a84370;
+  --sidebar: #f3e4f6;
+  --secondary: #f6e5f3;
+  --background: #faf5fa;
+  --foreground: #501854;
+  --destructive: #ab4347;
+  --sidebar-ring: #db2777;
+  --sidebar-accent: #f8f8f7;
+  --sidebar-border: #eceae9;
+  --card-foreground: #501854;
+  --sidebar-primary: #454554;
+  --muted-foreground: #834588;
+  --accent-foreground: #77347c;
+  --popover-foreground: #501854;
+  --primary-foreground: #ffffff;
+  --sidebar-foreground: #ac1668;
+  --secondary-foreground: #77347c;
+  --destructive-foreground: #ffffff;
+  --sidebar-accent-foreground: #454554;
+  --sidebar-primary-foreground: #faf1f7;
 }
 
 .dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --color-primary: #818cf8;
-  /* Indigo 400 */
-  --color-secondary: #27272a;
-  /* Zinc 800 */
-  --color-secondary-foreground: #fafafa;
-  --color-muted: #27272a;
-  --color-muted-foreground: #a1a1aa;
-  --color-accent: #27272a;
-  --color-accent-foreground: #fafafa;
-  --color-border: #27272a;
-  --color-input: #27272a;
+  --card: #2c2632;
+  --ring: #db2777;
+  --input: #3e343c;
+  --muted: #28222d;
+  --accent: #463753;
+  --border: #3b3237;
+  --chart-1: #a84370;
+  --chart-2: #934dcb;
+  --chart-3: #e88c30;
+  --chart-4: #af57db;
+  --chart-5: #e23670;
+  --popover: #100a0e;
+  --primary: #a3004c;
+  --sidebar: #181117;
+  --secondary: #362d3d;
+  --background: #221d27;
+  --foreground: #d2c4de;
+  --destructive: #301015;
+  --sidebar-ring: #db2777;
+  --sidebar-accent: #261922;
+  --sidebar-border: #000000;
+  --card-foreground: #dbc5d2;
+  --sidebar-primary: #1d4ed8;
+  --muted-foreground: #c2b6cf;
+  --accent-foreground: #f8f1f5;
+  --popover-foreground: #f8f1f5;
+  --primary-foreground: #efc0d8;
+  --sidebar-foreground: #e0cad6;
+  --secondary-foreground: #d4c7e1;
+  --destructive-foreground: #ffffff;
+  --sidebar-accent-foreground: #f4f4f5;
+  --sidebar-primary-foreground: #ffffff;
+}
+
+/* inline: these vars are set on :root/.dark and next/font sets fonts on <body>, so resolve at the use site */
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-newsreader), Georgia, serif;
+
+  --color-card: var(--card);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-popover: var(--popover);
+  --color-primary: var(--primary);
+  --color-sidebar: var(--sidebar);
+  --color-secondary: var(--secondary);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-card-foreground: var(--card-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+@theme {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Glassmorphism utilities */
+/* Plain raised surface (kept as a class name for existing markup) */
 .glass {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
 }
 
-.dark .glass {
-  background: rgba(9, 9, 11, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-/* Base styles */
 @layer base {
   * {
     border-color: var(--color-border);
   }
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
 }
 
-/* Custom Scrollbar */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
+/* Scrollbars hidden site-wide; scrolling still works */
+html, * {
+  scrollbar-width: none;
+}
+::-webkit-scrollbar {
+  display: none;
 }
 
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--color-muted-foreground);
-  border-radius: 3px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: var(--color-primary);
-}
-
-/* Mobile Safe Area */
 @supports (padding: env(safe-area-inset-bottom)) {
   body {
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
 
-/* Touch Action */
 .touch-manipulation {
   touch-action: manipulation;
 }
 
-/* Prevent text selection on buttons */
 button {
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

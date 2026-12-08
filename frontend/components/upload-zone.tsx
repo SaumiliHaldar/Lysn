@@ -36,7 +36,7 @@ export function UploadZone({ onSuccess }: UploadZoneProps) {
     try {
       const res = await api.pdf.upload(file);
       setStatus("success");
-      toast.success("Audio Generated!", {
+      toast.success("Audio ready", {
         description: `"${file.name}" has been converted to audio successfully.`,
       });
       onSuccess(res.audio_id);
@@ -47,7 +47,7 @@ export function UploadZone({ onSuccess }: UploadZoneProps) {
     } catch (err: any) {
       setError(err.message || "Upload failed");
       setStatus("error");
-      toast.error("Conversion Failed", {
+      toast.error("Conversion failed", {
         description: err.message || "Failed to convert PDF to audio. Please try again.",
       });
       
@@ -59,13 +59,13 @@ export function UploadZone({ onSuccess }: UploadZoneProps) {
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto">
+    <div className="w-full">
       <div
         {...getRootProps()}
-        className={`relative cursor-pointer overflow-hidden rounded-3xl border-2 border-dashed p-6 sm:p-12 transition-all min-h-[200px] sm:min-h-[280px] flex items-center justify-center ${
+        className={`relative cursor-pointer overflow-hidden rounded-2xl border border-dashed p-8 sm:p-12 transition-colors min-h-[280px] flex items-center justify-center ${
           isDragActive
-            ? "border-primary bg-primary/5 ring-4 ring-primary/10"
-            : "border-border/50 bg-secondary/20 hover:border-primary/50 hover:bg-secondary/40"
+            ? "border-primary bg-primary/5"
+            : "border-foreground/15 bg-card hover:border-foreground/30"
         }`}
       >
         <input {...getInputProps()} />
@@ -74,33 +74,33 @@ export function UploadZone({ onSuccess }: UploadZoneProps) {
           {!file ? (
             <motion.div
               key="empty"
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="flex flex-col items-center text-center"
             >
-              <div className="mb-4 flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <Upload className="h-6 w-6 sm:h-8 sm:w-8" />
-              </div>
-              <h3 className="text-lg sm:text-xl font-bold">Upload your PDF</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Drag and drop your document here, or click to browse.
+              <Upload className="mb-4 h-5 w-5 text-muted-foreground" strokeWidth={1.5} />
+              <h3 className="text-base font-medium">Drop a PDF here</h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                or click to browse
               </p>
-              <p className="mt-1 text-xs text-muted-foreground/60">
-                Max file size: 10MB
+              <p className="mt-4 font-mono text-xs text-muted-foreground">
+                PDF · up to 10 MB
               </p>
             </motion.div>
           ) : (
             <motion.div
               key="file"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="flex flex-col items-center"
             >
               <div className="relative mb-6">
-                <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                  <FileText className="h-10 w-10" />
+                <div className="flex h-16 w-12 items-center justify-center rounded-md border border-border bg-secondary text-muted-foreground">
+                  <FileText className="h-5 w-5" strokeWidth={1.5} />
                 </div>
                 {status !== "uploading" && (
                   <button
@@ -108,13 +108,14 @@ export function UploadZone({ onSuccess }: UploadZoneProps) {
                       e.stopPropagation();
                       setFile(null);
                     }}
-                    className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-lg"
+                    aria-label="Remove file"
+                    className="absolute -right-3 -top-3 flex h-6 w-6 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-3.5 w-3.5" strokeWidth={1.5} />
                   </button>
                 )}
               </div>
-              <p className="mb-6 text-sm font-semibold truncate max-w-xs">{file.name}</p>
+              <p className="mb-6 text-sm font-medium truncate max-w-xs">{file.name}</p>
               
               <button
                 disabled={status === "uploading"}
@@ -122,20 +123,20 @@ export function UploadZone({ onSuccess }: UploadZoneProps) {
                   e.stopPropagation();
                   handleUpload();
                 }}
-                className="group flex items-center justify-center gap-2 rounded-full bg-primary px-6 sm:px-8 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-70"
+                className="flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-[background-color,transform] hover:bg-primary/90 active:scale-[0.98] disabled:opacity-70"
               >
                 {status === "uploading" ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Converting to Audio...
+                    Converting
                   </>
                 ) : status === "success" ? (
                   <>
-                    <CheckCircle2 className="h-4 w-4" />
-                    Success!
+                    <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} />
+                    Done
                   </>
                 ) : (
-                  "Start Conversion"
+                  "Convert to audio"
                 )}
               </button>
             </motion.div>
